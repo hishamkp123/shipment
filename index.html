@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipment Delivery Extractor | United Pharmaceutical Company</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--teal:#12a89d;--bg:#f3f6fa;--ink:#172b4d;--muted:#62748a;--line:#dce5ef;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102a43,#1769aa);color:#fff;padding:25px max(22px,calc((100% - 1180px)/2));display:flex;align-items:center;gap:16px}
+.brandmark{width:64px;height:64px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.brandmark img{width:100%;height:100%;object-fit:contain}
+header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#d8e8f5;font-size:13px}
+main{max-width:1180px;margin:26px auto;padding:0 18px}
+.panel,.result-card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:0 5px 18px #102a430a;margin-bottom:18px}
+.section-title{font-size:16px;font-weight:750;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.upload-area{border:2px dashed #b8c9d9;border-radius:13px;padding:22px;text-align:center;background:#f9fbfd}
+input[type=file]{max-width:100%;margin-top:12px}textarea{width:100%;min-height:110px;border:1px solid #cbd7e3;border-radius:10px;padding:13px;font:14px inherit;resize:vertical;outline:none}
+textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:white}.secondary{background:#eaf1f8;color:var(--navy)}.outline{background:#fff;color:var(--muted);border:1px solid var(--line)}.danger{background:#fff0ef;color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.file-list{font-size:13px;color:var(--muted);margin-top:12px}
+.status{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}.status.error{color:var(--red)}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.result-card{margin:0}.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.result-head h2{font-size:17px;margin:0}.pill{font-size:11px;font-weight:800;padding:5px 9px;border-radius:30px;background:#eaf6f5;color:#087c73}
+.count{font-size:30px;font-weight:800;margin:14px 0 2px;color:var(--navy)}.count-label{font-size:12px;color:var(--muted)}
+.ids{width:100%;min-height:145px;margin-top:13px;font-family:Consolas,monospace;font-size:13px;background:#f8fafc}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:760px){.results{grid-template-columns:1fr}header{padding:20px}main{margin:16px auto}.panel,.result-card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brandmark"><img src="data:image/jpeg;base64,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" alt="United Pharmacy logo"></div>
+  <div><h1>Shipment Delivery Extractor</h1><p>United Pharmaceutical Company · SAP Logistics Support</p></div>
+</header>
+<main>
+  <section class="panel">
+    <h2 class="section-title">1. Upload daily shipment schedules</h2>
+    <p class="sub">Upload one or more Excel files. The app reads the warehouse, delivery and ship-to pharmacy columns.</p>
+    <div class="upload-area">
+      <strong>Add one or more shipment Excel files</strong><br>
+      <span class="note">You can add files in multiple batches. New uploads are added to the schedules already loaded.</span><br>
+      <input id="files" type="file" accept=".xlsx,.xls,.xlsm,.csv" multiple>
+      <div id="fileList" class="file-list">No files selected</div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn danger" id="clearFilesBtn" type="button">Clear Uploaded Schedules</button>
+      </div>
+    </div>
+    <div id="uploadStatus" class="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">2. Enter pharmacy number(s)</h2>
+    <p class="sub">Enter pharmacy numbers once. The same list is searched across all uploaded schedules for both Medicine and Cosmetics. Separate codes with a new line, comma, semicolon or space.</p>
+    <textarea id="pharmacies" placeholder="Example:&#10;P541&#10;P542&#10;P543"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="searchBtn" disabled>Find Delivery IDs</button>
+      <button class="btn secondary" id="clearPharmacyBtn">Clear Pharmacy</button>
+      <button class="btn danger" id="clearAllBtn">Clear All</button>
+    </div>
+    <div id="searchStatus" class="status" aria-live="polite"></div>
+  </section>
+
+  <section class="results">
+    <article class="result-card">
+      <div class="result-head"><div><h2>Medicine Shipment</h2><p class="sub" style="margin:4px 0 0">Warehouse M02 only</p></div><span class="pill">MEDICINE</span></div>
+      <div class="count" id="medicineCount">0</div><div class="count-label">Unique delivery IDs</div>
+      <textarea class="ids" id="medicineIds" readonly placeholder="Medicine delivery IDs will appear here"></textarea>
+      <div class="card-actions">
+        <button class="btn primary" id="copyMedicineBtn" disabled>Copy IDs</button>
+        <button class="btn secondary" id="downloadMedicineBtn" disabled>Download Excel</button>
+        <button class="btn outline" id="clearMedicineBtn">Clear Delivery IDs</button>
+      </div>
+      <div id="medicineStatus" class="status"></div>
+    </article>
+    <article class="result-card">
+      <div class="result-head"><div><h2>Cosmetics Shipment</h2><p class="sub" style="margin:4px 0 0">Warehouses K02 + D02 + C02 combined</p></div><span class="pill">COSMETICS</span></div>
+      <div class="count" id="cosmeticsCount">0</div><div class="count-label">Unique delivery IDs</div>
+      <textarea class="ids" id="cosmeticsIds" readonly placeholder="Cosmetics delivery IDs will appear here"></textarea>
+      <div class="card-actions">
+        <button class="btn primary" id="copyCosmeticsBtn" disabled>Copy IDs</button>
+        <button class="btn secondary" id="downloadCosmeticsBtn" disabled>Download Excel</button>
+        <button class="btn outline" id="clearCosmeticsBtn">Clear Delivery IDs</button>
+      </div>
+      <div id="cosmeticsStatus" class="status"></div>
+    </article>
+  </section>
+  <section class="panel" style="margin-top:18px">
+    <h2 class="section-title">Processing rules</h2>
+    <p class="note">Medicine searches M02 only. Cosmetics automatically combines K02, D02 and C02. Duplicate delivery IDs are removed within each output. Each Excel download contains one column only: <b>Delivery ID</b>. Files are processed locally in this browser; uploaded schedules are not sent to a server.</p>
+  </section>
+</main>
+<footer>Internal logistics utility · Verify delivery IDs before creating the SAP shipment.</footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let rows = [];
+  let medicine = [], cosmetics = [];
+  let hasSearch = false;
+
+  const normalize = v => String(v ?? '').trim().toUpperCase().replace(/\s+/g, '');
+  const normalizePharmacy = v => {
+    let value = normalize(v);
+    // Excel may expose an integer cell as "123.0"; do not strip meaningful leading zeroes.
+    value = value.replace(/\.0+$/, '');
+    return value;
+  };
+  const findKey = (obj, candidates) => {
+    const keys = Object.keys(obj || {});
+    const compact = value => String(value).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    for (const candidate of candidates) {
+      const key = keys.find(k => compact(k) === compact(candidate));
+      if (key) return key;
+    }
+    return null;
+  };
+  const unique = arr => [...new Set(arr.map(v => String(v ?? '').trim()).filter(Boolean))];
+  const pharmacyMatches = (rowValue, requestedCodes) => {
+    const rowCode = normalizePharmacy(rowValue);
+    if (!rowCode) return false;
+    const rowWithoutP = rowCode.startsWith('P') ? rowCode.slice(1) : rowCode;
+    return requestedCodes.some(code => {
+      const requested = normalizePharmacy(code);
+      const requestedWithoutP = requested.startsWith('P') ? requested.slice(1) : requested;
+      return rowCode === requested || rowWithoutP === requestedWithoutP;
+    });
+  };
+  const canonicalHeaders = {
+    warehouse: ['Warehouse Number', 'Warehouse No', 'Warehouse'],
+    delivery: ['Delivery', 'Delivery ID', 'Outbound Delivery'],
+    pharmacy: ['Ship-to Party', 'Ship to Party', 'Ship-to Party Number', 'Ship-to Party No']
+  };
+  function clearResults(which='all') {
+    if (which === 'all' || which === 'medicine') {
+      medicine = []; $('medicineIds').value = ''; $('medicineCount').textContent = '0';
+      $('copyMedicineBtn').disabled = true; $('downloadMedicineBtn').disabled = true; $('medicineStatus').textContent = '';
+    }
+    if (which === 'all' || which === 'cosmetics') {
+      cosmetics = []; $('cosmeticsIds').value = ''; $('cosmeticsCount').textContent = '0';
+      $('copyCosmeticsBtn').disabled = true; $('downloadCosmeticsBtn').disabled = true; $('cosmeticsStatus').textContent = '';
+    }
+    hasSearch = false;
+  }
+  function clearSearchState(message='') {
+    clearResults('all');
+    $('searchStatus').textContent = message;
+  }
+  function pharmacyCodes() {
+    return unique($('pharmacies').value.split(/[\s,;]+/).map(normalizePharmacy));
+  }
+  function renderResults() {
+    $('medicineIds').value = medicine.join('\n');
+    $('cosmeticsIds').value = cosmetics.join('\n');
+    $('medicineCount').textContent = medicine.length;
+    $('cosmeticsCount').textContent = cosmetics.length;
+    $('copyMedicineBtn').disabled = medicine.length === 0;
+    $('downloadMedicineBtn').disabled = medicine.length === 0;
+    $('copyCosmeticsBtn').disabled = cosmetics.length === 0;
+    $('downloadCosmeticsBtn').disabled = cosmetics.length === 0;
+  }
+  function updateFileList() {
+    $('fileList').textContent = loadedFiles.length
+      ? `${loadedFiles.length} file(s) loaded: ${loadedFiles.join(' · ')}`
+      : 'No files selected';
+  }
+  let loadedFiles = [];
+  $('files').addEventListener('change', async e => {
+    const files = [...e.target.files];
+    // Reset the picker so selecting the same file again in a later batch still fires change.
+    e.target.value = '';
+    if (!files.length) return;
+    clearSearchState('New schedules added. Run Find Delivery IDs again to refresh results.');
+    if (!window.XLSX) {
+      $('uploadStatus').textContent = 'Excel reader could not load. Check your internet connection and refresh.';
+      $('uploadStatus').className = 'status error'; return;
+    }
+    $('uploadStatus').className = 'status';
+    $('uploadStatus').textContent = 'Reading selected schedule file(s)…';
+    let addedFiles = 0, addedRows = 0;
+    const issues = [];
+    for (const file of files) {
+      try {
+        const data = await file.arrayBuffer();
+        let fileRows = 0;
+        if (file.name.toLowerCase().endsWith('.csv')) {
+          const wb = XLSX.read(data, {type:'array'});
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          fileRows += parseSheet(sheet, file.name, wb.SheetNames[0], issues);
+        } else {
+          const wb = XLSX.read(data, {type:'array', cellDates:false});
+          for (const sheetName of wb.SheetNames) fileRows += parseSheet(wb.Sheets[sheetName], file.name, sheetName, issues);
+        }
+        if (fileRows > 0) { loadedFiles.push(file.name); addedFiles++; addedRows += fileRows; }
+      } catch (err) {
+        issues.push(`${file.name}: could not read file (${err.message || 'unknown error'}).`);
+      }
+    }
+    updateFileList();
+    $('searchBtn').disabled = rows.length === 0;
+    $('uploadStatus').className = rows.length ? 'status' : 'status error';
+    $('uploadStatus').textContent = rows.length
+      ? `${addedFiles} new file(s) added · ${addedRows.toLocaleString()} new rows · ${rows.length.toLocaleString()} total shipment rows across ${loadedFiles.length} file(s). Pharmacy matching uses Ship-to Party (not Ship-to Party Locat.).${issues.length ? ' Issues: ' + issues.join(' | ') : ''}`
+      : `No usable shipment rows found. Required columns: Warehouse Number, Delivery, and Ship-to Party. ${issues.join(' | ')}`;
+  });
+  function parseSheet(sheet, fileName, sheetName, issues) {
+    const parsed = XLSX.utils.sheet_to_json(sheet, {defval:'', raw:false});
+    if (!parsed.length) return 0;
+    const sample = parsed.find(r => Object.keys(r).some(k => String(k).trim())) || parsed[0];
+    const warehouseKey = findKey(sample, canonicalHeaders.warehouse);
+    const deliveryKey = findKey(sample, canonicalHeaders.delivery);
+    // IMPORTANT: Ship-to Party is the pharmacy number. Ship-to Party Locat. is a location field.
+    const pharmacyKey = findKey(sample, canonicalHeaders.pharmacy);
+    const missing = [];
+    if (!warehouseKey) missing.push('Warehouse Number');
+    if (!deliveryKey) missing.push('Delivery');
+    if (!pharmacyKey) missing.push('Ship-to Party (pharmacy number)');
+    if (missing.length) { issues.push(`${fileName} / ${sheetName}: missing ${missing.join(', ')}`); return 0; }
+    let count = 0;
+    for (const r of parsed) {
+      const warehouse = normalize(r[warehouseKey]);
+      const delivery = String(r[deliveryKey] ?? '').trim().replace(/\.0+$/, '');
+      const pharmacy = normalizePharmacy(r[pharmacyKey]);
+      if (!warehouse && !delivery && !pharmacy) continue;
+      rows.push({warehouse, delivery, pharmacy, source:fileName, sheet:sheetName});
+      count++;
+    }
+    return count;
+  }
+  function clearUploadedSchedules() {
+    rows = []; loadedFiles = [];
+    $('files').value = ''; updateFileList();
+    $('searchBtn').disabled = true;
+    clearSearchState('Uploaded schedules cleared.');
+    $('uploadStatus').textContent = 'No schedules loaded. Add one or more Excel files.';
+  }
+  $('clearFilesBtn').addEventListener('click', clearUploadedSchedules);
+  $('pharmacies').addEventListener('input', () => {
+    clearResults('all');
+    $('searchStatus').textContent = 'Pharmacy list changed. Previous results cleared; run Find Delivery IDs again.';
+  });
+
+  $('searchBtn').addEventListener('click', () => {
+    const codes = pharmacyCodes();
+    clearResults('all');
+    if (!rows.length) { $('searchStatus').textContent='Upload at least one valid schedule file first.'; return; }
+    if (!codes.length) { $('searchStatus').textContent='Enter at least one pharmacy number.'; return; }
+    const matching = rows.filter(r => r.delivery && pharmacyMatches(r.pharmacy, codes));
+    medicine = unique(matching.filter(r => r.warehouse === 'M02').map(r => r.delivery));
+    cosmetics = unique(matching.filter(r => ['K02','D02','C02'].includes(r.warehouse)).map(r => r.delivery));
+    renderResults();
+    hasSearch = true;
+    $('searchStatus').textContent = `Search complete for ${codes.length} pharmacy number(s). ${matching.length} matching source row(s) found.`;
+    if (!medicine.length) $('medicineStatus').textContent='No matching M02 delivery IDs.';
+    if (!cosmetics.length) $('cosmeticsStatus').textContent='No matching K02, D02 or C02 delivery IDs.';
+  });
+
+  $('clearPharmacyBtn').addEventListener('click', () => {
+    $('pharmacies').value = '';
+    clearSearchState('Pharmacy numbers cleared. Previous results removed.');
+  });
+  $('clearAllBtn').addEventListener('click', () => {
+    $('files').value = ''; $('pharmacies').value = ''; rows = []; loadedFiles = []; updateFileList();
+    $('uploadStatus').textContent='No schedules loaded. Add one or more Excel files.';
+    $('searchBtn').disabled=true; clearSearchState('All files, pharmacy numbers and results cleared.');
+  });
+  $('clearMedicineBtn').addEventListener('click', () => clearResults('medicine'));
+  $('clearCosmeticsBtn').addEventListener('click', () => clearResults('cosmetics'));
+
+  async function copyIds(list, statusId) {
+    if (!list.length) return;
+    try {
+      await navigator.clipboard.writeText(list.join('\n'));
+      $(statusId).textContent='Delivery IDs copied.';
+    } catch {
+      const ta = document.createElement('textarea'); ta.value=list.join('\n'); document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove(); $(statusId).textContent='Delivery IDs copied.';
+    }
+  }
+  function downloadExcel(list, filename) {
+    if (!list.length) return;
+    const ws = XLSX.utils.aoa_to_sheet([['Delivery ID'], ...list.map(v => [v])]);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Delivery IDs');
+    XLSX.writeFile(wb, filename);
+  }
+  $('copyMedicineBtn').addEventListener('click',()=>copyIds(medicine,'medicineStatus'));
+  $('copyCosmeticsBtn').addEventListener('click',()=>copyIds(cosmetics,'cosmeticsStatus'));
+  $('downloadMedicineBtn').addEventListener('click',()=>downloadExcel(medicine,'Medicine_Shipment.xlsx'));
+  $('downloadCosmeticsBtn').addEventListener('click',()=>downloadExcel(cosmetics,'Cosmetics_Shipment.xlsx'));
+})();
+</script>
+</body>
+</html>
